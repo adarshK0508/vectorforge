@@ -10,6 +10,22 @@ class VecStore:
             raise ValueError("vector with same key already exists")
         self.vectors[key]=list(vec)
 
+    def add_many(self, keys, vecs):
+        if(len(keys)!=len(vecs)):
+            raise ValueError("length of keys doesn't match lengths of vecs")
+        for key, vec in zip(keys, vecs):
+            if(len(vec)!=self.dim):
+                raise ValueError("dimension mismatch")
+            if(key in self.vectors):
+                raise ValueError("vector with same key already exists")
+        st=set()
+        for key in keys:
+            if(key in st):
+                raise ValueError("duplicate keys found")
+            st.add(key)
+        for key, vec in zip(keys, vecs):
+            self.add(key, vec)
+
     def get(self, key):
         if(key not in self.vectors):
             raise ValueError("no vector with required key found")

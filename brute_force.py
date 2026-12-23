@@ -1,6 +1,5 @@
 from metrics import euclidean_dis, dot_prod, cos_sim
-
-vectordb = {"A":[6, 8], "B": [4, 3], "C": [0, 5]}
+from vector_store import VecStore
 
 def search(vectordb, query, k, metric="euc"):
     results=[]
@@ -9,7 +8,7 @@ def search(vectordb, query, k, metric="euc"):
         raise ValueError("k is less than 1")
     if(metric != "euc" and metric != "cos" and metric != "dot"):
         raise ValueError("not a valid metric")
-    for key, vec in vectordb.items():
+    for key, vec in vectordb.vectors.items():
         if(metric=="euc"):
             rev=0
             score=euclidean_dis(vec, query)
@@ -22,4 +21,8 @@ def search(vectordb, query, k, metric="euc"):
     return results[:k]
 
 if __name__=="__main__":
+    keys=["A", "B", "C"]
+    vecs=[[6, 8], [4, 3], [0, 5]]
+    vectordb=VecStore(2)
+    vectordb.add_many(keys, vecs)
     print(search(vectordb, [3, 4], 100, "cos"))
