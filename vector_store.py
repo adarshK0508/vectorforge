@@ -1,14 +1,18 @@
+import numpy as np
+
 class VecStore:
     def __init__(self, dim):
         self.dim=dim
         self.vectors={}
+        self._cache=None
 
     def add(self, key, vec):
         if(len(vec)!=self.dim):
             raise ValueError("dimension mismatch")
         if(key in self.vectors):
             raise ValueError("vector with same key already exists")
-        self.vectors[key]=list(vec)
+        self._cache=None
+        self.vectors[key]=np.array(vec, dtype=np.float32)
 
     def add_many(self, keys, vecs):
         if(len(keys)!=len(vecs)):
@@ -29,10 +33,18 @@ class VecStore:
     def get(self, key):
         if(key not in self.vectors):
             raise ValueError("no vector with required key found")
-        return list(self.vectors[key])
+        return self.vectors[key].copy()
 
     def __len__(self):
         return len(self.vectors)
+
+    def matrix(self):
+        if(self._cache is None):
+            keys=list(self.vectors.keys())
+            M=np.stack(list(self.vectors.values()))
+            self._cache=(keys, M)
+        return self._cache
+
 
 if __name__=="__main__":
     st=VecStore(2)
