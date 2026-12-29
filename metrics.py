@@ -1,3 +1,5 @@
+import numpy as np
+
 def dot_prod(a, b):
     if len(a)!=len(b):
         raise ValueError(f"dimension mismatch: {len(a)} vs {len(b)}")
@@ -29,7 +31,30 @@ def cos_sim(a, b):
         raise ValueError("magnitude is zero")
     return dot_prod(a, b)/(mga * mgb)
 
+def dot_many(M, q):
+    return M@q
+
+def euclidean_many(M, q):
+    M=M-q
+    M=M**2
+    return np.sqrt(M.sum(axis=1))
+
+def cos_many(M, q):
+    Md=M@q
+    Me=euclidean_many(M, 0)
+    qe=mag(q)
+    if(qe==0):
+        raise ValueError("query has zero magnitude")
+    bad=(Me==0)
+    Me[bad]=1
+    sco=Md/(Me*qe)
+    sco[bad]=-1
+    return sco
+
+
 if __name__=="__main__":
-    print(dot_prod([1, 2], [3, 4, 5]))
-    print(dot_prod([1, 2, 3], [4, 5]))
-    print(cos_sim([0, 0], [3, 4]))
+    M=np.array([[6, 8], [4, 3], [0, 5], [0, 0]])
+    q=np.array([3, 4])
+    print(dot_many(M, q))
+    print(euclidean_many(M, q))
+    print(cos_many(M, q))
